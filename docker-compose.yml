@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ahora_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./backup_inscripcion_2025_0219.sql:/docker-entrypoint-initdb.d/backup_inscripcion_2025_0219.sql:ro
+    ports:
+      - "5432:5432"
+
+  web:
+    build: ./docker/php
+    depends_on:
+      - db
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8000:80"
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ahora_db
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+volumes:
+  db_data:
